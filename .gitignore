@@ -30,3 +30,6 @@ Thumbs.db
 # 本地协作文档（不发布到远程仓库）
 /AGENTS.md
 /DESIGN.md
+
+# 第 3 章练习运行的产物
+/ch03/fizz.py

@@ -1,16 +1,12 @@
 # 第 1 章知识点总结
 
-## 一句话
-
-Agent = 模型 + 循环 + 工具。第 1 章只接上「模型」，做出一个能多轮对话、但不会读文件也不会执行命令的 Buddy。
-
 ## 1. Agent 三要素
 
-| 要素 | 作用 | 缺了会退化成 | 哪一章补上 |
-|---|---|---|---|
-| 模型 | 根据已有文本预测接下来的内容。是大脑，但不知道今天几号、不知道我电脑里有什么，也不记得上一轮说过什么 | if-else 写成的自动化脚本 | 第 1 章 |
-| 循环 | 「观察 → 思考 → 行动 → 再观察」，这是 Agent 和聊天机器人的区别 | 一次性的 API 调用脚本 | 第 4 章 |
-| 工具 | 读文件、执行命令、查数据库、发请求。模型自己做不到，要由框架去执行 | 只会聊天的机器人 | 第 3、6 章 |
+| 要素 | 作用 | 缺了会退化成 |
+|---|---|---|
+| 模型 | 根据已有文本预测接下来的内容。是大脑，但不知道今天几号、不知道我电脑里有什么，也不记得上一轮说过什么 | if-else 写成的自动化脚本 |
+| 循环 | 「观察 → 思考 → 行动 → 再观察」，这是 Agent 和聊天机器人的区别 | 一次性的 API 调用脚本 |
+| 工具 | 读文件、执行命令、查数据库、发请求。模型自己做不到，要由框架去执行 | 只会聊天的机器人 |
 
 和 ChatGPT 网页版的区别：网页版的能力是 OpenAI 在服务端固定实现的，内部转了几轮、怎么处理失败都看不到；自己做的 Agent 每一行都由我掌握，可以改掉任何一个环节。
 
@@ -48,7 +44,7 @@ Agent = 模型 + 循环 + 工具。第 1 章只接上「模型」，做出一个
 **我一开始理解错的两个地方**
 
 - `chat_loop` 里的 `while True` 不是框架要求的，也不是三要素里的那个「循环」。它只为了让我能连着问。框架的循环在 `reply()` 内部。
-- `print(reply.get_text_content())` 打出 `None` 不是程序坏了。`get_text_content()` 把消息里所有 `TextBlock` 的文本拼起来，一个都没有时返回 `None`。这时看 `reply.finished_reason`：`completed`、`interrupted`、`exceed_max_iters`、`error`，第 12 章正式用。
+- `print(reply.get_text_content())` 打出 `None` 不是程序坏了。`get_text_content()` 把消息里所有 `TextBlock` 的文本拼起来，一个都没有时返回 `None`。这时看 `reply.finished_reason`：`completed`、`interrupted`、`exceed_max_iters`、`error`。
 
 **错误处理分两层**：每轮的 `try/except` 接住网络抖动、key 过期、额度用光，只影响这一轮；最外层 `except KeyboardInterrupt` 接住「模型正在输出时按 Ctrl+C」，`except Exception` 抓不到它。
 
@@ -64,9 +60,9 @@ Agent = 模型 + 循环 + 工具。第 1 章只接上「模型」，做出一个
 | `openai.AuthenticationError: 401` | key 没生效：写错、为空，或 `.env` 没被读到 | 用 curl 发一次最小请求验证 key；404 或连接失败才是 `base_url` 的问题 |
 | `NotFoundError: model not found` | `OPENAI_MODEL` 与 `OPENAI_BASE_URL` 不匹配 | 模型名必须与端点对应，框架不会替我推断 |
 
-## 6. 本章代码用到的 Python 语法
+## 6. 我问到、学到的语法
 
-教程默认读者会写 Python 函数与类、见过 `async/await`。我没有学过 Python，所以按 `main.py` 里出现的顺序，补上我要用到的语法。
+我没有学过 Python，把读 `main.py` 时用到的语法按出现顺序记下来。
 
 **注释**：`#` 到行尾是注释，给人看，程序不执行。
 

@@ -1,26 +1,22 @@
 # 第 2 章知识点总结
 
-## 一句话
-
-上一章的 `print` 把一整个回复对象压成了一句话。这一章把它拆开：一条消息里装什么（`Msg`）、一次回复里发生几件事（`Block`）、这些事怎么一步步流出来（`Event`）。前者决定数据怎么存，后者决定界面怎么写。
-
 ## 1. `Msg` 的结构
 
 `Msg` 是 AgentScope 最基础的数据结构：我输入的一条是 `Msg`，一轮回复也是一条 `Msg`。`UserMsg` / `AssistantMsg` / `SystemMsg` 是工厂函数，只替我补好 `role`。
 
 11 个字段，我现在只需要关心 3 个：
 
-| 字段 | 类型 | 作用 | 谁填 | 哪章用上 |
-|---|---|---|---|---|
-| `name` | `str` | 发送方署名 | 我（必填） | — |
-| `role` | `user` / `assistant` / `system` | 发送方身份 | 工厂函数 | — |
-| `content` | `list[ContentBlock]` | 消息内容 | 我 | — |
-| `metadata` | `dict` | 自定义键值对 | 我（偶尔） | — |
-| `id` / `created_at` / `finished_at` | `str` | 标识与时间 | 框架 | — |
-| `usage` | `Usage` | token 用量（仅 assistant） | 框架 | 第 13 章 |
-| `finished_reason` | `ReplyFinishedReason \| None` | 结束原因 | 框架 | 第 12 章 |
-| `structured_output` | `dict \| None` | 结构化结果 | 框架 | 第 8 章 |
-| `error` | `ErrorInfo \| None` | 错误信息 | 框架 | 第 12 章 |
+| 字段 | 类型 | 作用 | 谁填 |
+|---|---|---|---|
+| `name` | `str` | 发送方署名 | 我（必填） |
+| `role` | `user` / `assistant` / `system` | 发送方身份 | 工厂函数 |
+| `content` | `list[ContentBlock]` | 消息内容 | 我 |
+| `metadata` | `dict` | 自定义键值对 | 我（偶尔） |
+| `id` / `created_at` / `finished_at` | `str` | 标识与时间 | 框架 |
+| `usage` | `Usage` | token 用量（仅 assistant） | 框架 |
+| `finished_reason` | `ReplyFinishedReason \| None` | 结束原因 | 框架 |
+| `structured_output` | `dict \| None` | 结构化结果 | 框架 |
+| `error` | `ErrorInfo \| None` | 错误信息 | 框架 |
 
 **`name` 和 `role` 的区别**
 
@@ -69,7 +65,7 @@ agent.state.context[-1].content  # 完整一轮：[HintBlock, ToolCallBlock, Too
 
 我跑 `role_rule.py` 的结果：给 `UserMsg` 塞 `ToolCallBlock`，构造阶段就报 `ValidationError`，文本是 `User message can only contain text blocks or data blocks.`，不用等到请求 API 收到 400。`Msg` 是 pydantic 模型，`ValidationError` 是 `ValueError` 的子类，`except ValueError` 也能接住；`str(exc)` 给完整报错，`exc.errors()` 给逐条错误。
 
-发给 OpenAI 协议时，工具结果会变成第 4 种消息 `role="tool"`，第 4 章看到它。
+发给 OpenAI 协议时，工具结果会变成第 4 种消息 `role="tool"`。
 
 ## 4. `reply()` 与 `reply_stream()`
 
@@ -116,7 +112,7 @@ REPLY_START → HINT_BLOCK → MODEL_CALL_START → TEXT_BLOCK_START
 |---|---|---|
 | `reply_id` | 一轮一个 | 区分「当前这轮」和「上一轮迟到的数据」 |
 | `block_id` | 一块一个 | 把碎片归位到对应的块 |
-| `tool_call_id` | 一次工具调用一个 | 调用与结果配对（第 3 章），在块里叫 `id` |
+| `tool_call_id` | 一次工具调用一个 | 调用与结果配对，在块里叫 `id` |
 
 `REPLY_START` 没有 `block_id`，因为它不属于任何块。
 
@@ -130,9 +126,9 @@ REPLY_START → HINT_BLOCK → MODEL_CALL_START → TEXT_BLOCK_START
 
 交错时连 `START` / `END` 都靠不住，A 的 `END` 可能排在 B 的 `START` 之后。碎片自带的 `block_id` 是唯一可靠依据。上一轮迟到的碎片按 `reply_id` 对不上，直接丢弃。
 
-这条规则要到第 11 章写前端才真正用上，我现在只记一句：**按 id 归位，不按到达顺序归位**。
+这条规则到写前端时才真正用上，我现在只记一句：**按 id 归位，不按到达顺序归位**。
 
-## 6. 本章新增的 Python 语法
+## 6. 我问到、学到的语法
 
 - **列表**：`[a, b, c]`，用方括号；`content=[...]` 传的就是列表。
 - **元组**：`("delta", "tool_call_name")`，用圆括号，和列表类似但不可修改；`for field in (...)` 依次取出。
@@ -144,7 +140,3 @@ REPLY_START → HINT_BLOCK → MODEL_CALL_START → TEXT_BLOCK_START
 - **类型注解 `dict[str, list[str]]`**：只说明键值类型，不影响运行。
 - **`setdefault`**：`buckets.setdefault(id, []).append(x)`，键不存在就先放一个空列表再追加。
 - **`Msg.model_fields`**：字段清单直接取自模型定义，遍历它不会漏字段。
-
-## 7. 下一步
-
-下一章给它工具。一旦有工具，它就会写申请单 `"我要调用 Read，参数是 file_path='a.txt'"`，框架去执行、把回执拼回历史，再让它接着推理。

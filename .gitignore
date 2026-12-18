@@ -1,0 +1,32 @@
+# 依赖
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# 构建产物
+dist/
+build/
+*.egg-info/
+
+# 真实环境配置（.env.example 等模板允许提交）
+.env
+.env.*.local
+
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# 编辑器配置
+.idea/
+.vscode/
+*.swp
+
+# AI 本地配置
+.claude/
+.codex/
+
+# 本地协作文档（不发布到远程仓库）
+/AGENTS.md
+/DESIGN.md
